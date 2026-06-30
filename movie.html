@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Details - MOVIES RECOMMENDATION BY ZIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+
+        .meta-tag {
+            background: var(--glass-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                🎬 MOVIES RECOMMENDATION BY ZIA
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="favorites.html">Favorites</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" id="search-btn"><i class="fas fa-search"></i></button>
+                <button class="icon-btn" id="dark-mode-toggle"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="movie-details-main">
+        <!-- Populated by JS -->
+        <div style="height: 100vh; display: flex; justify-content: center; align-items: center;">
+            <div class="loader" style="display: block;"></div>
+        </div>
+    </main>
+
+    <!-- Search Modal -->
+    <div class="search-modal" id="search-modal">
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                <input type="text" id="search-input" placeholder="Search by Movie Name, Actor, Director...">
+                <button class="close-search" id="close-search"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="search-results movie-grid" id="search-results-grid">
+                <!-- Search results populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/favorites.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            
+            if (!id) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/movies');
+                const movies = await res.json();
+                const movie = movies.find(m => m.id === id);
+                
+                if (!movie) {
+                    document.getElementById('movie-details-main').innerHTML = '<h1 style="text-align:center; margin-top: 150px;">Movie not found</h1>';
+                    return;
+                }
+                
+                document.title = `${movie.title} - MOVIES RECOMMENDATION BY ZIA`;
+
+                const isFav = Favorites.isFavorite(movie.id);
+
+                const html = `
+                    <section class="movie-details-hero">
+                        <div class="movie-details-backdrop" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-bg)); ${movie.backdrop && movie.backdrop.includes('tmdb') ? `background-image: url('${movie.backdrop}'); background-size: cover; background-position: center; opacity: 0.3;` : ''}"></div>
+                        <div class="container details-content">
+                            <img src="${movie.poster}" alt="${movie.title}" class="details-poster" onerror="this.src='https://via.placeholder.com/500x750/FF9EB5/FFFFFF?text=Poster+Not+Found'">
+                            <div class="details-info">
+                                <h1>${movie.title}</h1>
+                                <div class="details-meta">
+                                    <span class="meta-tag"><i class="fas fa-star" style="color:#f5c518"></i> ${movie.imdbRating}</span>
+                                    <span class="meta-tag">${movie.releaseYear}</span>
+                                    <span class="meta-tag">${movie.runtime}</span>
+                                    <span class="meta-tag">${movie.language}</span>
+                                </div>
+                                <div class="movie-genres" style="margin-bottom: 2rem;">
+                                    ${movie.genres.map(g => `<span class="genre-tag" style="background: var(--glass-bg);">${g}</span>`).join('')}
+                                </div>
+                                <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                                    <button class="btn btn-outline" id="fav-btn" onclick="toggleFavorite('${movie.id}')">
+                                        <i class="fas fa-heart" style="color: ${isFav ? 'var(--accent-color)' : 'inherit'}"></i> 
+                                        ${isFav ? 'Remove Favorite' : 'Add to Favorites'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="container details-section">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 4rem;">
+                            <div>
+                                <h2>Overview</h2>
+                                <p class="details-overview">${movie.overview}</p>
+                                
+                                <h2>Top Cast</h2>
+                                <div class="cast-grid" style="margin-bottom: 3rem;">
+                                    ${movie.cast.map(c => `
+                                        <div class="cast-card">
+                                            <div class="cast-img" style="display: flex; justify-content:center; align-items:center; background: var(--secondary-bg); color: var(--accent-color); font-size: 2rem;"><i class="fas fa-user"></i></div>
+                                            <div style="font-weight: 500;">${c}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="glass" style="padding: 2rem; border-radius: var(--border-radius-lg);">
+                                    <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--text-light); padding-bottom: 0.5rem;">Movie Info</h3>
+                                    <p><strong>Director:</strong> ${movie.director}</p>
+                                    <p><strong>Country:</strong> ${movie.country}</p>
+                                    <p><strong>Awards:</strong> ${movie.awards.length ? movie.awards.join(', ') : 'None'}</p>
+                                    <p><strong>Ending Type:</strong> ${movie.endingType || 'N/A'}</p>
+                                    <div style="margin-top: 1.5rem;">
+                                        <strong>Mood:</strong>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                            ${movie.moodTags ? movie.moodTags.map(m => `<span class="genre-tag">${m}</span>`).join('') : ''}
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 1.5rem;">
+                                        <strong>Available On:</strong>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                            ${movie.streaming ? movie.streaming.map(s => `<span class="genre-tag">${s}</span>`).join('') : 'VOD'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+                
+                document.getElementById('movie-details-main').innerHTML = html;
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        function toggleFavorite(id) {
+            Favorites.toggle(id);
+            const isFav = Favorites.isFavorite(id);
+            const btn = document.getElementById('fav-btn');
+            btn.innerHTML = `<i class="fas fa-heart" style="color: ${isFav ? 'var(--accent-color)' : 'inherit'}"></i> ${isFav ? 'Remove Favorite' : 'Add to Favorites'}`;
+            showToast(isFav ? 'Added to Favorites' : 'Removed from Favorites');
+        }
+    </script>
+</body>
+</html>

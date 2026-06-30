@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - MOVIES RECOMMENDATION BY ZIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <header id="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                🎬 MOVIES RECOMMENDATION BY ZIA
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="favorites.html">Favorites</a></li>
+                    <li><a href="about.html" class="active">About</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" id="search-btn"><i class="fas fa-search"></i></button>
+                <button class="icon-btn" id="dark-mode-toggle"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 120px; min-height: 80vh; max-width: 800px; margin: 0 auto; text-align: center;">
+        <h1 style="font-size: 3rem; margin-bottom: 1.5rem; color: var(--accent-color);">MOVIES RECOMMENDATION BY ZIA</h1>
+        <p style="font-size: 1.2rem; color: var(--text-light); margin-bottom: 2rem;">
+            Your personal, intelligent movie recommendation engine.
+        </p>
+        
+        <div class="glass" style="padding: 3rem; border-radius: var(--border-radius-lg); text-align: left;">
+            <h2 style="margin-bottom: 1rem;">How it works</h2>
+            <p style="margin-bottom: 1.5rem; line-height: 1.8;">
+                Instead of searching endlessly for a specific movie name, MOVIES RECOMMENDATION BY ZIA lets you select your <strong>mood, genres, language, and preferences</strong>. 
+                Our smart recommendation engine then ranks movies based on how well they match your selected criteria.
+            </p>
+            
+            <h2 style="margin-bottom: 1rem;">The Collection</h2>
+            <p style="margin-bottom: 1.5rem; line-height: 1.8;">
+                We only include highly-rated, famous, and critically acclaimed movies from:
+            </p>
+            <ul style="list-style-type: disc; padding-left: 2rem; margin-bottom: 1.5rem; line-height: 1.8;">
+                <li>Hollywood</li>
+                <li>Korean Cinema</li>
+                <li>Indian Cinema</li>
+            </ul>
+            
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="explore.html" class="btn">Start Exploring Now</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Search Modal -->
+    <div class="search-modal" id="search-modal">
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                <input type="text" id="search-input" placeholder="Search by Movie Name, Actor, Director...">
+                <button class="close-search" id="close-search"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="search-results movie-grid" id="search-results-grid">
+                <!-- Search results populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/search.js"></script>
+</body>
+</html>

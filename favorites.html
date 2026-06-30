@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorites - MOVIES RECOMMENDATION BY ZIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <header id="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                🎬 MOVIES RECOMMENDATION BY ZIA
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="favorites.html" class="active">Favorites</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" id="search-btn"><i class="fas fa-search"></i></button>
+                <button class="icon-btn" id="dark-mode-toggle"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 120px; min-height: 80vh;">
+        <div class="section-header" style="margin-top: 0;">
+            <h2>Your Favorites</h2>
+            <button class="btn btn-outline" id="clear-favs" style="display: none;" onclick="clearAllFavorites()">Clear All</button>
+        </div>
+        
+        <div id="favorites-container">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <!-- Search Modal -->
+    <div class="search-modal" id="search-modal">
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                <input type="text" id="search-input" placeholder="Search by Movie Name, Actor, Director...">
+                <button class="close-search" id="close-search"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="search-results movie-grid" id="search-results-grid">
+                <!-- Search results populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/favorites.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderFavorites();
+        });
+
+        async function renderFavorites() {
+            const container = document.getElementById('favorites-container');
+            const clearBtn = document.getElementById('clear-favs');
+            const favIds = Favorites.getAll();
+            
+            if (favIds.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-heart-broken"></i>
+                        <h2>No favorites yet</h2>
+                        <p>Start exploring and add movies to your favorites!</p>
+                        <br>
+                        <a href="explore.html" class="btn">Explore Movies</a>
+                    </div>
+                `;
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            clearBtn.style.display = 'block';
+            container.innerHTML = '<div class="loader-container" style="display:flex;"><div class="loader"></div></div>';
+
+            try {
+                const res = await fetch('/api/movies');
+                const movies = await res.json();
+                
+                const favMovies = movies.filter(m => favIds.includes(m.id));
+                
+                container.innerHTML = `
+                    <div class="movie-grid">
+                        ${favMovies.map(movie => `
+                            <div class="movie-card" onclick="window.location.href='movie.html?id=${movie.id}'">
+                                <div class="movie-poster-container">
+                                    <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/500x750/FF9EB5/FFFFFF?text=Poster+Not+Found'">
+                                    <div class="movie-overlay">
+                                        <a href="movie.html?id=${movie.id}" class="btn">View Details</a>
+                                    </div>
+                                </div>
+                                <div class="movie-info">
+                                    <div class="movie-title">${movie.title}</div>
+                                    <div class="movie-meta">
+                                        <span>${movie.releaseYear}</span>
+                                        <span class="rating"><i class="fas fa-star"></i> ${movie.imdbRating}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p>Error loading favorites.</p>';
+            }
+        }
+
+        function clearAllFavorites() {
+            if (confirm('Are you sure you want to clear all your favorites?')) {
+                Favorites.clear();
+                renderFavorites();
+                showToast('Favorites cleared');
+            }
+        }
+    </script>
+</body>
+</html>

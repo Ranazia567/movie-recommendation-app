@@ -1,0 +1,70 @@
+@media (max-width: 1024px) {
+  .hero h1 {
+    font-size: 3rem;
+  }
+  .explore-layout {
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none; /* In a real app, implement a hamburger menu */
+  }
+  
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding-top: 120px;
+  }
+  
+  .hero-image {
+    margin-top: 3rem;
+    justify-content: center;
+  }
+  
+  .hero-card {
+    transform: rotate(0);
+  }
+  
+  .explore-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .filter-sidebar {
+    position: relative;
+    top: 0;
+    height: auto;
+    margin-bottom: 2rem;
+  }
+  
+  .movie-details-hero {
+    height: auto;
+    padding-top: 100px;
+  }
+  
+  .details-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .details-info h1 {
+    font-size: 2.5rem;
+  }
+  
+  .details-meta {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .movie-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero h1 {
+    font-size: 2.5rem;
+  }
+}

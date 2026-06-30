@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - MOVIES RECOMMENDATION BY ZIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        .admin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .form-group label {
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            padding: 0.8rem;
+            border: 1px solid var(--text-light);
+            border-radius: var(--border-radius-sm);
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        body.dark-mode .form-group input, body.dark-mode .form-group textarea, body.dark-mode .form-group select {
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            border-color: #444;
+        }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                🎬 MOVIES RECOMMENDATION BY ZIA
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="favorites.html">Favorites</a></li>
+                    <li><a href="admin.html" class="active">Admin</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" id="dark-mode-toggle"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 120px; min-height: 80vh; max-width: 800px; margin: 0 auto;">
+        <div class="section-header" style="margin-top: 0;">
+            <h2>Admin Dashboard</h2>
+        </div>
+        
+        <div class="glass" style="padding: 3rem; border-radius: var(--border-radius-lg);">
+            <h3 style="margin-bottom: 1.5rem;">Add New Movie</h3>
+            <form id="add-movie-form" class="admin-form">
+                <div class="form-group">
+                    <label for="title">Movie Title</label>
+                    <input type="text" id="title" required placeholder="e.g. Inception">
+                </div>
+                <div class="form-group">
+                    <label for="language">Language / Industry</label>
+                    <select id="language" required>
+                        <option value="Hollywood">Hollywood</option>
+                        <option value="Indian">Indian (Bollywood, South Indian, Punjabi)</option>
+                        <option value="Korean">Korean</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="genres">Genres (Comma separated)</label>
+                    <input type="text" id="genres" required placeholder="e.g. Action, Sci-Fi, Thriller">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="form-group">
+                        <label for="rating">IMDb Rating</label>
+                        <input type="number" id="rating" step="0.1" min="0" max="10" required placeholder="e.g. 8.8">
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Release Year</label>
+                        <input type="number" id="year" required placeholder="e.g. 2010">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="poster">Poster Image URL</label>
+                    <input type="url" id="poster" required placeholder="https://example.com/poster.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="overview">Overview</label>
+                    <textarea id="overview" rows="3" required placeholder="A brief description of the movie..."></textarea>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 1rem; width: 100%;">Add Movie to Database</button>
+            </form>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('add-movie-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value;
+            const language = document.getElementById('language').value;
+            const genres = document.getElementById('genres').value.split(',').map(g => g.trim());
+            const imdbRating = parseFloat(document.getElementById('rating').value);
+            const releaseYear = parseInt(document.getElementById('year').value);
+            const poster = document.getElementById('poster').value;
+            const overview = document.getElementById('overview').value;
+
+            const newMovie = {
+                title,
+                language,
+                genres,
+                imdbRating,
+                releaseYear,
+                poster,
+                overview,
+                backdrop: poster, // Use poster as fallback backdrop for now
+                country: language === 'Hollywood' ? 'USA' : (language === 'Korean' ? 'South Korea' : 'India'),
+                runtime: "2 Hours+",
+                cast: ["Unknown"],
+                director: "Unknown",
+                trailerUrl: "https://www.youtube.com",
+                awards: [],
+                popularity: Math.floor(imdbRating * 10),
+                keywords: [genres[0].toLowerCase()],
+                moodTags: [],
+                endingType: "Unexpected",
+                streaming: []
+            };
+
+            try {
+                const res = await fetch('/api/movies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newMovie)
+                });
+                
+                if (res.ok) {
+                    showToast('Movie added successfully!');
+                    document.getElementById('add-movie-form').reset();
+                    // Invalidate cache
+                    window.MovieData = [];
+                } else {
+                    showToast('Failed to add movie.');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error adding movie.');
+            }
+        });
+    </script>
+</body>
+</html>

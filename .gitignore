@@ -1,0 +1,15 @@
+node_modules/
+cloudflared.exe
+*.log
+tmdb_search_results.txt
+audit_database.js
+fetch_tmdb_posters.js
+final_poster_verify.js
+fix_posters.js
+fix_posters_by_id.js
+fix_safe_posters.js
+fix_safe_posters_2.js
+generate_movies.js
+patch_regional_posters.js
+search_tmdb_precise.js
+update_cast.js

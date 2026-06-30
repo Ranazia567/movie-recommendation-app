@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOVIES RECOMMENDATION BY ZIA - What Should You Watch Today?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        /* ===== CAROUSEL STYLES ===== */
+        .carousel-section {
+            padding: 2rem 0;
+        }
+        .carousel-section .section-header {
+            padding: 0 2rem;
+        }
+        .carousel-wrapper {
+            position: relative;
+        }
+        .carousel-track {
+            display: flex;
+            gap: 1.2rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 1rem 2rem 1.5rem;
+            cursor: grab;
+            user-select: none;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE */
+        }
+        .carousel-track::-webkit-scrollbar { display: none; }
+        .carousel-track.dragging { cursor: grabbing; scroll-behavior: auto; }
+        .carousel-card {
+            flex: 0 0 200px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--card-bg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .carousel-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+            z-index: 10;
+        }
+        .carousel-card img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+        .carousel-card .card-info {
+            padding: 0.8rem 0.9rem;
+        }
+        .carousel-card .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.3rem;
+        }
+        .carousel-card .card-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .carousel-card .card-meta .rating { color: #f5c518; font-weight: 700; }
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            z-index: 10;
+            font-size: 1.1rem;
+            color: #333;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .carousel-btn:hover { background: var(--accent-color); color: white; transform: translateY(-50%) scale(1.1); }
+        .carousel-btn.prev { left: 0.3rem; }
+        .carousel-btn.next { right: 0.3rem; }
+        body.dark-mode .carousel-btn { background: rgba(30,30,30,0.9); color: #eee; }
+
+        /* ===== CARD STACK STYLES ===== */
+        .card-stack-container {
+            position: relative;
+            width: 260px;
+            height: 380px;
+            flex-shrink: 0;
+        }
+        .stack-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            will-change: transform;
+            touch-action: none;
+        }
+        .stack-card:active { cursor: grabbing; }
+        .stack-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+        .stack-card-label {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 1.2rem 1rem 1rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+            color: white;
+        }
+        .stack-card-label h3 { font-size: 1rem; margin: 0 0 0.2rem; font-weight: 700; }
+        .stack-card-label span { font-size: 0.78rem; opacity: 0.85; }
+        .stack-hint {
+            position: absolute;
+            bottom: -2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: var(--text-light);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .swipe-indicator {
+            position: absolute;
+            top: 1rem;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .swipe-indicator.like { right: 1rem; background: #2ecc71; color: white; }
+        .swipe-indicator.nope { left: 1rem; background: #e74c3c; color: white; }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                🎬 MOVIES RECOMMENDATION BY ZIA
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="favorites.html">Favorites</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" id="search-btn" title="Search"><i class="fas fa-search"></i></button>
+                <button class="icon-btn" id="dark-mode-toggle" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-bg-shapes">
+                <div class="shape-1"></div>
+                <div class="shape-2"></div>
+            </div>
+            <div class="container" style="display: flex; align-items: center; width: 100%;">
+                <div class="hero-content">
+                    <h1>What Should You Watch Today?</h1>
+                    <p>Find the perfect movie based on your mood, genres, language, and preferences instead of searching by movie name.</p>
+                    <a href="explore.html" class="btn">Start Exploring</a>
+                </div>
+                <div class="hero-image">
+                    <div class="card-stack-container" id="hero-card-stack">
+                        <!-- Cards populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CAROUSELS ===== -->
+        <div id="carousels-root"></div>
+        <br><br>
+    </main>
+
+    <!-- Search Modal -->
+    <div class="search-modal" id="search-modal">
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                <input type="text" id="search-input" placeholder="Search by Movie Name, Actor, Director...">
+                <button class="close-search" id="close-search"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="search-results movie-grid" id="search-results-grid">
+                <!-- Search results populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/search.js"></script>
+    <script>
+        // ===== HERO CARD STACK =====
+        const HERO_STACK_SIZE = 5; // visible stacked cards
+        let heroMovies = [];
+        let heroIndex = 0;
+
+        function buildStack() {
+            const stack = document.getElementById('hero-card-stack');
+            if (!stack || heroMovies.length === 0) return;
+            stack.innerHTML = '';
+
+            // Render HERO_STACK_SIZE cards, back-to-front
+            for (let i = HERO_STACK_SIZE - 1; i >= 0; i--) {
+                const movie = heroMovies[(heroIndex + i) % heroMovies.length];
+                const card = document.createElement('div');
+                card.className = 'stack-card';
+
+                // Stagger offset: bottom cards are offset slightly
+                const scale = 1 - i * 0.04;
+                const offsetY = i * 10;
+                const offsetX = i * 5;
+                card.style.transform = `translateY(${offsetY}px) translateX(${offsetX}px) scale(${scale})`;
+                card.style.zIndex = HERO_STACK_SIZE - i;
+
+                card.innerHTML = `
+                    <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/400x600/FF9EB5/FFFFFF?text=${encodeURIComponent(movie.title)}'">
+                    <div class="stack-card-label">
+                        <h3>${movie.title}</h3>
+                        <span>⭐ ${movie.imdbRating} &nbsp;·&nbsp; ${movie.releaseYear}</span>
+                    </div>
+                    <div class="swipe-indicator like">❤️ LIKE</div>
+                    <div class="swipe-indicator nope">✕ SKIP</div>
+                `;
+
+                // Only top card is draggable
+                if (i === 0) {
+                    makeDraggableCard(card, movie);
+                }
+                stack.appendChild(card);
+            }
+
+            // Add hint below stack
+            const hint = document.createElement('div');
+            hint.className = 'stack-hint';
+            hint.innerHTML = '<i class="fas fa-hand-point-up"></i> Swipe or drag to explore';
+            stack.appendChild(hint);
+        }
+
+        function makeDraggableCard(card, movie) {
+            let startX = 0, startY = 0, currentX = 0, isDragging = false;
+
+            function onStart(x, y) {
+                startX = x; startY = y; currentX = 0; isDragging = true;
+            }
+            function onMove(x, y) {
+                if (!isDragging) return;
+                const dx = x - startX;
+                const dy = y - startY;
+                currentX = dx;
+                const rotate = dx / 12;
+                card.style.transition = 'none';
+                card.style.transform = `translateX(${dx}px) translateY(${dy * 0.3}px) rotate(${rotate}deg)`;
+
+                // Show like/nope indicator
+                const likeEl = card.querySelector('.swipe-indicator.like');
+                const nopeEl = card.querySelector('.swipe-indicator.nope');
+                if (dx > 30) { likeEl.style.opacity = Math.min((dx - 30) / 80, 1); nopeEl.style.opacity = 0; }
+                else if (dx < -30) { nopeEl.style.opacity = Math.min((-dx - 30) / 80, 1); likeEl.style.opacity = 0; }
+                else { likeEl.style.opacity = 0; nopeEl.style.opacity = 0; }
+            }
+            function onEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                const threshold = 90;
+                if (Math.abs(currentX) > threshold) {
+                    // Fly off screen
+                    const dir = currentX > 0 ? 1 : -1;
+                    card.style.transition = 'transform 0.4s ease, opacity 0.4s';
+                    card.style.transform = `translateX(${dir * 600}px) rotate(${dir * 30}deg)`;
+                    card.style.opacity = '0';
+                    heroIndex = (heroIndex + 1) % heroMovies.length;
+                    setTimeout(buildStack, 350);
+                } else {
+                    // Snap back
+                    card.style.transition = 'transform 0.4s cubic-bezier(.18,.89,.45,1.2)';
+                    card.style.transform = 'translateX(0) translateY(0) rotate(0deg)';
+                    card.querySelector('.swipe-indicator.like').style.opacity = 0;
+                    card.querySelector('.swipe-indicator.nope').style.opacity = 0;
+                }
+            }
+
+            // Mouse
+            card.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+            document.addEventListener('mousemove', e => { if (isDragging) onMove(e.clientX, e.clientY); });
+            document.addEventListener('mouseup', () => { if (isDragging) onEnd(); });
+
+            // Touch
+            card.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+            card.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+            card.addEventListener('touchend', onEnd);
+
+            // Click = go to movie
+            card.addEventListener('click', (e) => {
+                if (Math.abs(currentX) < 5) window.location.href = `movie.html?id=${movie.id}`;
+            });
+        }
+
+        const CATEGORIES = [
+            { title: '🔥 Trending Now', filter: m => m.imdbRating >= 7.5, sort: (a,b) => b.popularity - a.popularity, limit: 20 },
+            { title: '🎬 Hollywood Action', filter: m => m.language === 'Hollywood' && m.genres.includes('Action'), sort: (a,b) => b.imdbRating - a.imdbRating, limit: 20 },
+            { title: '🎭 Bollywood & South Indian', filter: m => m.language === 'Indian', sort: (a,b) => b.imdbRating - a.imdbRating, limit: 20 },
+            { title: '😂 Comedy Picks', filter: m => m.genres.includes('Comedy'), sort: (a,b) => b.imdbRating - a.imdbRating, limit: 15 },
+            { title: '😱 Horror & Thriller', filter: m => m.genres.includes('Horror') || m.genres.includes('Thriller'), sort: (a,b) => b.imdbRating - a.imdbRating, limit: 15 },
+            { title: '🇰🇷 Korean Cinema', filter: m => m.language === 'Korean', sort: (a,b) => b.imdbRating - a.imdbRating, limit: 15 },
+            { title: '👨‍👩‍👧 Kids & Family', filter: m => m.genres.includes('Family'), sort: (a,b) => b.imdbRating - a.imdbRating, limit: 12 },
+            { title: '🦸 Marvel & Superhero', filter: m => m.genres.includes('Superhero') || m.genres.includes('Sci-Fi'), sort: (a,b) => b.imdbRating - a.imdbRating, limit: 12 },
+            { title: '⭐ Top Rated (IMDb 8+)', filter: m => m.imdbRating >= 8.0, sort: (a,b) => b.imdbRating - a.imdbRating, limit: 20 },
+        ];
+
+        function makeDraggable(track) {
+            let isDown = false, startX, scrollLeft;
+            track.addEventListener('mousedown', e => {
+                isDown = true; track.classList.add('dragging');
+                startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft;
+            });
+            track.addEventListener('mouseleave', () => { isDown = false; track.classList.remove('dragging'); });
+            track.addEventListener('mouseup', () => { isDown = false; track.classList.remove('dragging'); });
+            track.addEventListener('mousemove', e => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - track.offsetLeft;
+                const walk = (x - startX) * 1.5;
+                track.scrollLeft = scrollLeft - walk;
+            });
+            // Touch support
+            let touchStartX, touchScrollLeft;
+            track.addEventListener('touchstart', e => {
+                touchStartX = e.touches[0].pageX; touchScrollLeft = track.scrollLeft;
+            }, { passive: true });
+            track.addEventListener('touchmove', e => {
+                const x = e.touches[0].pageX;
+                track.scrollLeft = touchScrollLeft - (x - touchStartX);
+            }, { passive: true });
+        }
+
+        function buildCarousel(category, movies) {
+            const filtered = movies.filter(category.filter).sort(category.sort).slice(0, category.limit);
+            if (filtered.length === 0) return '';
+            const id = 'carousel-' + Math.random().toString(36).substr(2,6);
+            return `
+                <section class="carousel-section">
+                    <div class="section-header" style="padding: 0 2rem;">
+                        <h2 style="font-size:1.4rem;">${category.title}</h2>
+                        <a href="explore.html" class="btn btn-outline" style="font-size:0.8rem;">View All</a>
+                    </div>
+                    <div class="carousel-wrapper">
+                        <button class="carousel-btn prev" onclick="document.getElementById('${id}').scrollBy({left:-600,behavior:'smooth'})"><i class="fas fa-chevron-left"></i></button>
+                        <div class="carousel-track" id="${id}">
+                            ${filtered.map(movie => `
+                                <div class="carousel-card" onclick="window.location.href='movie.html?id=${movie.id}'">
+                                    <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/FF9EB5/FFFFFF?text=${encodeURIComponent(movie.title)}'">
+                                    <div class="card-info">
+                                        <div class="card-title">${movie.title}</div>
+                                        <div class="card-meta">
+                                            <span>${movie.releaseYear}</span>
+                                            <span class="rating"><i class="fas fa-star"></i> ${movie.imdbRating}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="carousel-btn next" onclick="document.getElementById('${id}').scrollBy({left:600,behavior:'smooth'})"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </section>`;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('/api/movies');
+                const movies = await res.json();
+
+                // Setup hero card stack with top-rated movies that have real posters
+                heroMovies = movies
+                    .filter(m => m.poster && m.poster.includes('tmdb.org'))
+                    .sort((a, b) => b.imdbRating - a.imdbRating)
+                    .slice(0, 30); // loop through top 30
+                buildStack();
+
+                // Build carousels
+                const root = document.getElementById('carousels-root');
+                root.innerHTML = CATEGORIES.map(cat => buildCarousel(cat, movies)).join('');
+                // Apply drag to all carousel tracks
+                document.querySelectorAll('.carousel-track').forEach(makeDraggable);
+            } catch (err) {
+                console.error('Error loading movies:', err);
+            }
+        });
+    </script>
+</body>
+</html>
