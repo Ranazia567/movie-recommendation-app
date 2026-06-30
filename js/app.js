@@ -54,7 +54,7 @@ window.MovieData = [];
 async function fetchMovies() {
     if (window.MovieData.length > 0) return window.MovieData;
     try {
-        const res = await fetch('/api/movies');
+        const res = await fetch('api/movies.json');
         const data = await res.json();
         window.MovieData = data;
         return data;

@@ -79,7 +79,7 @@
             }
 
             try {
-                const res = await fetch('/api/movies');
+                const res = await fetch('api/movies.json');
                 const movies = await res.json();
                 const movie = movies.find(m => m.id === id);
                 

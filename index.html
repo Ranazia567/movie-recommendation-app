@@ -405,7 +405,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const res = await fetch('/api/movies');
+                const res = await fetch('api/movies.json');
                 const movies = await res.json();
 
                 // Setup hero card stack with top-rated movies that have real posters

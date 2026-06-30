@@ -90,7 +90,7 @@
             container.innerHTML = '<div class="loader-container" style="display:flex;"><div class="loader"></div></div>';
 
             try {
-                const res = await fetch('/api/movies');
+                const res = await fetch('api/movies.json');
                 const movies = await res.json();
                 
                 const favMovies = movies.filter(m => favIds.includes(m.id));
